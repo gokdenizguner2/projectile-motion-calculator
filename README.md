@@ -1,13 +1,17 @@
-
+[README (1).md](https://github.com/user-attachments/files/35545377/README.1.md)
 # Projectile Motion Calculator
+
+**Version 1.1**
 
 ## Overview
 
 A Python program that calculates the motion of a projectile under constant gravitational acceleration.
 
-The program uses classical kinematic equations to calculate the trajectory-related properties of a projectile in two-dimensional motion.
+The program uses classical kinematic equations to calculate the trajectory-related properties of a projectile in two-dimensional motion, including downward launches.
 
 ## Features
+
+Supported motion types include free fall, horizontal launches, upward and downward vertical launches, and upward and downward angled launches.
 
 - Time to reach maximum height
 - Descent time
@@ -28,6 +32,7 @@ The program uses classical kinematic equations to calculate the trajectory-relat
 - Horizontal acceleration is zero.
 - The initial horizontal position is x = 0.
 - The projectile lands at ground level (y = 0).
+- Launch angles range from −90° to 90°, measured from the horizontal.
 
 ### Equations
 
@@ -80,6 +85,8 @@ $$
 
 #### Flight Time
 
+**Case 1: Non-negative initial vertical velocity ($v_{0y} \geq 0$)**
+
 Time to reach maximum height:
 
 $$
@@ -97,6 +104,26 @@ Time to descend from maximum height to ground level:
 $$
 t_{descent} = \sqrt{\frac{2y_{max}}{g}}
 $$
+
+**Case 2: Negative initial vertical velocity ($v_{0y} < 0$)**
+
+The projectile moves downward immediately, so there is no ascent phase.
+
+$$
+t_{ascent} = 0
+$$
+
+$$
+y_{max} = y_0
+$$
+
+Solving the vertical position equation for the time at which the projectile reaches ground level gives:
+
+$$
+t_{descent} = \frac{v_{0y} + \sqrt{v_{0y}^2 + 2gy_0}}{g}
+$$
+
+**Both cases**
 
 Total flight time:
 
@@ -178,9 +205,30 @@ Position at t=0.5s: (3.54, 2.31) m
 Velocity at t=0.5s: (7.07, 2.17) m/s
 ```
 
+### Downward Launch Example
+
+```text
+Initial velocity (m/s): 20
+Launch angle (degrees): -30
+Initial height (m): 10
+--- Projectile Motion Results ---
+Time to reach maximum height: 0.00 s
+Time to descend: 0.74 s
+Total flight time: 0.74 s
+Maximum height: 10.00 m
+Range: 12.73 m
+Final velocity: 24.42 m/s
+--- Position and Velocity at Specific Time ---
+Time (s): 0.4
+Position at t=0.4s: (6.93, 5.22) m
+Velocity at t=0.4s: (17.32, -13.92) m/s
+```
+
 ## Testing and Validation
 
-The program was manually tested using five different projectile motion scenarios.
+### Version 1.0
+
+The initial version was manually tested using five different projectile motion scenarios.
 
 | Test | Initial Speed (m/s) | Angle (°) | Initial Height (m) | Flight Time (s) | Range (m) |
 |------|---------------------|-----------|--------------------|-----------------|-----------|
@@ -194,6 +242,23 @@ All five test cases produced results consistent with the analytical equations of
 
 The tests cover standard projectile motion, horizontal and vertical launches, free fall, and launches from an elevated position.
 
+### Version 1.1
+
+Eight manual tests were performed on the updated calculation logic, including downward launches, a boundary case, and regression tests of existing motion types.
+
+| Test | Initial Speed (m/s) | Angle (°) | Initial Height (m) | Query Time (s) | Flight Time (s) | Range (m) | Final Speed (m/s) | Result |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Downward launch | 20 | -30 | 10 | 0.4 | 0.74 | 12.73 | 24.42 | Pass |
+| Downward vertical launch | 10 | -90 | 10 | 0.4 | 0.74 | 0.00 | 17.21 | Pass |
+| Downward launch | 10 | -45 | 10 | 0.4 | 0.88 | 6.21 | 17.21 | Pass |
+| Ground-level downward launch | 10 | -45 | 0 | 0 | 0.00 | 0.00 | 10.00 | Pass |
+| Horizontal launch | 10 | 0 | 10 | 0.7 | 1.43 | 14.28 | 17.21 | Pass |
+| Standard projectile | 10 | 45 | 0 | 0.7 | 1.44 | 10.19 | 10.00 | Pass |
+| Free fall | 0 | 0 | 10 | 0.7 | 1.43 | 0.00 | 14.01 | Pass |
+| Upward vertical launch | 10 | 90 | 0 | 1 | 2.04 | 0.00 | 10.00 | Pass |
+
+All eight tests passed, including checks of position and velocity components at the specified times. Subsequent formatting-only edits were not separately executed.
+
 These tests do not guarantee correct behavior for every possible numerical input.
 
 ## Limitations and Future Development
@@ -202,16 +267,15 @@ These tests do not guarantee correct behavior for every possible numerical input
 
 - Air resistance is not considered.
 - Gravitational acceleration is assumed to be constant.
-- Launch angles are restricted to 0–90 degrees.
+- Launch angles are restricted to −90°–90°.
 - Initial speed and initial height cannot be negative.
 - The projectile always lands at ground level (y = 0).
 - The program provides numerical results only, without graphical visualization or animation.
 - Extremely large numerical inputs may cause calculation errors.
-- When both initial speed and initial height are zero, the total flight time is zero, so only t = 0 is accepted.
+- When the projectile starts at ground level with a non-positive vertical velocity, the total flight time is zero, so only t = 0 is accepted.
 
 ### Planned Improvements
 
-- Support for negative launch angles (downward launches).
 - Graphical visualization of the projectile trajectory.
 - Animation of projectile motion.
 
