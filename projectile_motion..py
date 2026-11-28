@@ -1,10 +1,9 @@
-
 import math
 
 # Constants
-g = 9.81  # gravitational acceleration, m/s^2
-x0 = 0  # initial horizontal position, m
-yf = 0  # final vertical position, m
+g = 9.81  # Gravitational acceleration, m/s^2
+x0 = 0  # Initial horizontal position, m
+yf = 0  # Final vertical position, m
 
 # Inputs
 try:
@@ -18,7 +17,7 @@ except ValueError:
 # Input validation
 if (
     not all(math.isfinite(value) for value in (v0, angle, y0))
-    or angle < 0
+    or angle < -90
     or angle > 90
     or v0 < 0
     or y0 < 0
@@ -30,26 +29,38 @@ if (
 # Calculations
 
 def calculate_velocity_components(v0, angle):
-    # initial horizontal velocity, m/s
+    # Initial horizontal velocity, m/s
     v0x = v0 * math.cos(math.radians(angle))
-    v0y = v0 * math.sin(math.radians(angle))  # initial vertical velocity, m/s
+    v0y = v0 * math.sin(math.radians(angle))  # Initial vertical velocity, m/s
+
     return v0x, v0y
 
 
 def calculate_acceleration_components():
-    ax = 0  # horizontal acceleration, m/s^2
-    ay = -g  # vertical acceleration, m/s^2
+    ax = 0  # Horizontal acceleration, m/s^2
+    ay = -g  # Vertical acceleration, m/s^2
+
     return ax, ay
 
 
 def calculate_time_and_distance(v0, angle, y0):
     v0x, v0y = calculate_velocity_components(v0, angle)
 
-    t_ascent = v0y / g  # time to reach maximum height, s
-    y_max = y0 + v0y**2 / (2 * g)  # maximum height, m
-    t_descent = math.sqrt(2 * (y_max - yf) / g)  # descent time, s
-    t_flight = t_ascent + t_descent  # total flight time, s
-    horizontal_range = v0x * t_flight  # horizontal distance, m
+    if v0y < 0:
+        # Downward projectile motion
+        t_ascent = 0
+        y_max = y0
+        t_descent = (
+            v0y + math.sqrt(v0y**2 + 2 * g * (y0 - yf))
+        ) / g
+    else:
+        # Upward projectile motion, horizontal throw, and free fall
+        t_ascent = v0y / g
+        y_max = y0 + v0y**2 / (2 * g)
+        t_descent = math.sqrt(2 * (y_max - yf) / g)
+
+    t_flight = t_ascent + t_descent  # Total flight time, s
+    horizontal_range = v0x * t_flight  # Horizontal range, m
 
     return t_ascent, t_descent, t_flight, y_max, horizontal_range
 
@@ -87,8 +98,8 @@ def velocity_at_time(v0, angle, t):
 
 # Main program
 
-t_ascent, t_descent, t_flight, y_max, horizontal_range = calculate_time_and_distance(
-    v0, angle, y0
+t_ascent, t_descent, t_flight, y_max, horizontal_range = (
+    calculate_time_and_distance(v0, angle, y0)
 )
 
 print("--- Projectile Motion Results ---")
