@@ -31,7 +31,10 @@ if (
 
 def calculate_velocity_components(v0, angle):
     # Initial horizontal velocity, m/s
-    v0x = v0 * math.cos(math.radians(angle))
+    if angle == 90 or angle == -90:
+        v0x = 0
+    else:
+        v0x = v0 * math.cos(math.radians(angle))
     v0y = v0 * math.sin(math.radians(angle))  # Initial vertical velocity, m/s
 
     return v0x, v0y
