@@ -1,13 +1,15 @@
-[README (1).md](https://github.com/user-attachments/files/35545377/README.1.md)
+[README.md](https://github.com/user-attachments/files/35570213/README.md)
 # Projectile Motion Calculator
 
-**Version 1.1**
+**Version 1.2**
 
 ## Overview
 
 A Python program that calculates the motion of a projectile under constant gravitational acceleration.
 
 The program uses classical kinematic equations to calculate the trajectory-related properties of a projectile in two-dimensional motion, including downward launches.
+
+Version 1.2 adds three static Matplotlib plots and a results summary in a single window.
 
 ## Features
 
@@ -20,6 +22,10 @@ Supported motion types include free fall, horizontal launches, upward and downwa
 - Horizontal range
 - Final speed
 - Position and velocity components at a specified time
+- 2D trajectory plot showing height against horizontal distance
+- Velocity plot showing horizontal and vertical components and speed over time
+- Acceleration plot showing horizontal and vertical components over time
+- Summary panel with flight statistics and the results at the requested time
 
 ## Mathematical Model
 
@@ -159,23 +165,26 @@ The final speed represents the magnitude of the projectile's velocity at impact.
 
 ### Requirements
 
-- Python 3.6 or later ([Download Python](https://www.python.org/downloads/))
-- No external libraries required
+- Python 3.13 (tested version) ([Download Python](https://www.python.org/downloads/))
+- Matplotlib
 
 The program was tested using Python 3.13.7.
 
 ### Running the Program
 
-1. Download the `projectile_motion.py` file.
+1. Download the `projectile_motion..py` file.
 2. Open a terminal in the project directory.
-3. Run the following command:
+3. Install Matplotlib and run the program:
 
 ```bash
-python projectile_motion.py
+python -m pip install matplotlib
+python projectile_motion..py
 ```
 
 4. Enter the initial speed, launch angle, and initial height.
 5. Enter a time value within the flight duration to calculate the position and velocity at that moment.
+
+The program opens one window with the three plots and the summary. If the requested time is outside the flight duration, the plots still open and the summary displays `N/A` for position and velocity.
 
 ### Example Usage
 
@@ -261,6 +270,15 @@ All eight tests passed, including checks of position and velocity components at 
 
 These tests do not guarantee correct behavior for every possible numerical input.
 
+### Version 1.2
+
+The plots and summary were manually checked with an initial speed of 19.62 m/s, a launch angle of 30°, and an initial height of 0 m.
+
+| Requested time | Observed result |
+|---|---|
+| 1.00 s | The summary showed position (16.99, 4.90) m and velocity (16.99, approximately 0.00) m/s. |
+| 5.00 s | The plots opened and the summary showed `N/A` for position and velocity. |
+
 ## Limitations and Future Development
 
 ### Current Limitations
@@ -270,13 +288,10 @@ These tests do not guarantee correct behavior for every possible numerical input
 - Launch angles are restricted to −90°–90°.
 - Initial speed and initial height cannot be negative.
 - The projectile always lands at ground level (y = 0).
-- The program provides numerical results only, without graphical visualization or animation.
+- The plots are static.
 - Extremely large numerical inputs may cause calculation errors.
 - When the projectile starts at ground level with a non-positive vertical velocity, the total flight time is zero, so only t = 0 is accepted.
 
 ### Planned Improvements
 
-- Graphical visualization of the projectile trajectory.
 - Animation of projectile motion.
-
-These improvements are planned for future versions of the project.
