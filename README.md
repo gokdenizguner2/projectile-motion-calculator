@@ -1,7 +1,7 @@
-[README.md](https://github.com/user-attachments/files/35570213/README.md)
+[README.md](https://github.com/user-attachments/files/35570514/README.md)
 # Projectile Motion Calculator
 
-**Version 1.2**
+**Version 1.2.1**
 
 ## Overview
 
@@ -278,6 +278,15 @@ The plots and summary were manually checked with an initial speed of 19.62 m/s, 
 |---|---|
 | 1.00 s | The summary showed position (16.99, 4.90) m and velocity (16.99, approximately 0.00) m/s. |
 | 5.00 s | The plots opened and the summary showed `N/A` for position and velocity. |
+
+### Version 1.2.1
+
+Fixed the trajectory plot for exactly +90° and −90° launches by setting the horizontal velocity component to zero. Both manual tests showed a vertical line at `x = 0` and a range of 0.00 m.
+
+| Test | Initial Speed (m/s) | Angle (°) | Initial Height (m) | Flight Time (s) |
+|---|---:|---:|---:|---:|
+| Upward vertical launch | 10 | 90 | 0 | 2.04 |
+| Downward vertical launch | 10 | −90 | 10 | 0.74 |
 
 ## Limitations and Future Development
 
