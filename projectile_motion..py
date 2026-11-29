@@ -1,4 +1,5 @@
 import math
+import matplotlib.pyplot as plt
 
 # Constants
 g = 9.81  # Gravitational acceleration, m/s^2
@@ -122,10 +123,83 @@ except ValueError:
 
 # Time validation
 if math.isfinite(t) and 0 <= t <= t_flight:
-    x, y = position_at_time(v0, angle, y0, t)
-    vx, vy = velocity_at_time(v0, angle, t)
+    x_at_t, y_at_t = position_at_time(v0, angle, y0, t)
+    vx_at_t, vy_at_t = velocity_at_time(v0, angle, t)
 
-    print(f"Position at t={t}s: ({x:.2f}, {y:.2f}) m")
-    print(f"Velocity at t={t}s: ({vx:.2f}, {vy:.2f}) m/s")
+    print(f"Position at t={t}s: ({x_at_t:.2f}, {y_at_t:.2f}) m")
+    print(f"Velocity at t={t}s: ({vx_at_t:.2f}, {vy_at_t:.2f}) m/s")
 else:
     print("Error: Time is outside the flight duration.")
+
+# Plotting
+
+x_points = []
+y_points = []
+vx_points = []
+vy_points = []
+v_points = []
+ax_points = []
+ay_points = []
+time_points = []
+
+for sample_time in range(0, 101):
+    sample_time *= t_flight / 100
+    x, y = position_at_time(v0, angle, y0, sample_time)
+    x_points.append(x)
+    y_points.append(y)
+    vx, vy = velocity_at_time(v0, angle, sample_time)
+    vx_points.append(vx)
+    vy_points.append(vy)
+    v_points.append(math.sqrt(vx**2 + vy**2))
+    ax, ay = calculate_acceleration_components()
+    ax_points.append(ax)
+    ay_points.append(ay)
+    time_points.append(sample_time)
+
+fig, axes = plt.subplots(2, 2)
+axes[0, 0].plot(x_points, y_points)
+axes[0, 0].set_title("Projectile Motion Trajectory")
+axes[0, 0].set_xlabel("Horizontal Distance (m)")
+axes[0, 0].set_ylabel("Height (m)")
+
+axes[0, 1].plot(time_points, vx_points, label="Vx")
+axes[0, 1].plot(time_points, vy_points, label="Vy")
+axes[0, 1].plot(time_points, v_points, label="V")
+axes[0, 1].set_title("Velocity vs Time")
+axes[0, 1].set_xlabel("Time (s)")
+axes[0, 1].set_ylabel("Velocity (m/s)")
+axes[0, 1].legend()
+
+axes[1, 0].plot(time_points, ax_points, label="ax")
+axes[1, 0].plot(time_points, ay_points, label="ay")
+axes[1, 0].set_title("Acceleration vs Time")
+axes[1, 0].set_xlabel("Time (s)")
+axes[1, 0].set_ylabel("Acceleration (m/s^2)")
+axes[1, 0].legend()
+
+axes[1, 1].text(
+    0.05, 0.9, f"Time to reach maximum height: {t_ascent:.2f} s", fontsize=10)
+axes[1, 1].text(0.05, 0.8, f"Time to descend: {t_descent:.2f} s", fontsize=10)
+axes[1, 1].text(0.05, 0.7, f"Total flight time: {t_flight:.2f} s", fontsize=10)
+axes[1, 1].text(0.05, 0.6, f"Maximum height: {y_max:.2f} m", fontsize=10)
+axes[1, 1].text(0.05, 0.5, f"Range: {horizontal_range:.2f} m", fontsize=10)
+axes[1, 1].text(
+    0.05, 0.4, f"Final speed: {calculate_final_velocity(v0, angle, t_flight):.2f} m/s", fontsize=10)
+
+if math.isfinite(t) and 0 <= t <= t_flight:
+    axes[1, 1].text(
+        0.05, 0.3, f"Position at t={t:.2f}s: ({x_at_t:.2f}, {y_at_t:.2f}) m", fontsize=10)
+    axes[1, 1].text(
+        0.05, 0.2, f"Velocity at t={t:.2f}s: ({vx_at_t:.2f}, {vy_at_t:.2f}) m/s", fontsize=10)
+else:
+    axes[1, 1].text(
+        0.05, 0.3, "Position at t: N/A", fontsize=10)
+    axes[1, 1].text(
+        0.05, 0.2, "Velocity at t: N/A", fontsize=10)
+
+axes[1, 1].axis("off")
+axes[1, 1].set_title("Summary")
+
+
+fig.tight_layout()
+plt.show()
