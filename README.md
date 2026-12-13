@@ -1,15 +1,17 @@
-[README.md](https://github.com/user-attachments/files/35570514/README.md)
+
 # Projectile Motion Calculator
 
-**Version 1.2.1**
+**Version 1.3.0**
 
 ## Overview
 
-A Python program that calculates the motion of a projectile under constant gravitational acceleration.
+A Python program that calculates and simulates the motion of a projectile under constant gravitational acceleration.
 
 The program uses classical kinematic equations to calculate the trajectory-related properties of a projectile in two-dimensional motion, including downward launches.
 
-Version 1.2 adds three static Matplotlib plots and a results summary in a single window.
+Version 1.2 introduced three static Matplotlib plots and a results summary in a single window.
+
+Version 1.3.0 introduces real-time projectile motion animation, improved input validation, and enhanced handling of zero-flight conditions.
 
 ## Features
 
@@ -26,6 +28,13 @@ Supported motion types include free fall, horizontal launches, upward and downwa
 - Velocity plot showing horizontal and vertical components and speed over time
 - Acceleration plot showing horizontal and vertical components over time
 - Summary panel with flight statistics and the results at the requested time
+- Real-time projectile motion animation
+- Dynamic trajectory visualization with a persistent trail
+- Real-time flight timer
+- Automatic animation termination at the end of the flight
+- Input validation for initial conditions and requested time
+- Visual handling of zero-flight conditions
+- Automatic axis limit adjustment for vertical launches, free fall, and zero-flight conditions
 
 ## Mathematical Model
 
@@ -161,6 +170,37 @@ $$
 
 The final speed represents the magnitude of the projectile's velocity at impact.
 
+## Visualization
+
+### Static Plots
+
+The program generates three static plots and a results summary in a single window:
+
+- **Projectile Motion Trajectory:** Displays the vertical position of the projectile against its horizontal position.
+- **Velocity vs Time:** Displays horizontal velocity, vertical velocity, and total speed throughout the flight.
+- **Acceleration vs Time:** Displays horizontal and vertical acceleration throughout the flight.
+- **Summary:** Displays flight statistics and position and velocity components at the requested time.
+
+When the total flight time is zero, markers and a "No flight occurred" message are displayed on the plots.
+
+### Real-Time Animation
+
+Introduced in Version 1.3.0, the animation visualizes the projectile's motion using the same analytical equations as the calculation module.
+
+The animation includes:
+
+- A moving point representing the projectile.
+- A persistent trajectory trail showing its previous positions.
+- A timer displaying the elapsed flight time.
+- Axis limits adjusted according to the calculated horizontal range and maximum height.
+- Automatic termination of animation updates when the total flight time is reached.
+
+The animation uses `time.perf_counter()` to determine the actual elapsed time rather than relying solely on the number of rendered frames.
+
+The target animation update rate is 50 frames per second. Actual rendering performance may vary depending on the execution environment.
+
+The animation starts after the static plot window is closed.
+
 ## Installation and Usage
 
 ### Requirements
@@ -172,19 +212,39 @@ The program was tested using Python 3.13.7.
 
 ### Running the Program
 
-1. Download the `projectile_motion..py` file.
+1. Download the `projectile_motion.py` file.
 2. Open a terminal in the project directory.
 3. Install Matplotlib and run the program:
 
 ```bash
 python -m pip install matplotlib
-python projectile_motion..py
+python projectile_motion.py
 ```
 
 4. Enter the initial speed, launch angle, and initial height.
 5. Enter a time value within the flight duration to calculate the position and velocity at that moment.
+6. Examine the static plots and results summary.
+7. Close the static plot window to start the real-time animation.
 
-The program opens one window with the three plots and the summary. If the requested time is outside the flight duration, the plots still open and the summary displays `N/A` for position and velocity.
+The program first displays the calculated flight statistics in the terminal, followed by three static plots and a summary panel in a single window.
+
+After the static plot window is closed, the real-time animation starts in a separate window.
+
+The animation displays the projectile's current position, its trajectory trail, and the elapsed flight time. Animation updates automatically stop when the projectile reaches the end of its flight.
+
+### Input Validation
+
+The initial conditions must satisfy the following requirements:
+
+- Initial speed must be a finite, non-negative number.
+- Launch angle must be a finite number between −90° and 90°.
+- Initial height must be a finite, non-negative number.
+
+Invalid initial conditions terminate the program with an error message.
+
+The requested time must be a finite number between zero and the total flight time, inclusive.
+
+If the requested time is invalid or outside the flight duration, an error message is displayed, but the simulation continues. The summary panel displays `N/A` for position and velocity at the requested time.
 
 ### Example Usage
 
@@ -240,7 +300,7 @@ Velocity at t=0.4s: (17.32, -13.92) m/s
 The initial version was manually tested using five different projectile motion scenarios.
 
 | Test | Initial Speed (m/s) | Angle (°) | Initial Height (m) | Flight Time (s) | Range (m) |
-|------|---------------------|-----------|--------------------|-----------------|-----------|
+|---|---:|---:|---:|---:|---:|
 | Standard projectile | 10 | 45 | 0 | 1.44 | 10.19 |
 | Horizontal launch | 10 | 0 | 10 | 1.43 | 14.28 |
 | Vertical launch | 10 | 90 | 0 | 2.04 | 0.00 |
@@ -288,6 +348,64 @@ Fixed the trajectory plot for exactly +90° and −90° launches by setting the 
 | Upward vertical launch | 10 | 90 | 0 | 2.04 |
 | Downward vertical launch | 10 | −90 | 10 | 0.74 |
 
+### Version 1.3.0
+
+The integrated simulation was manually tested using 16 planned test scenarios, covering projectile motion calculations, static plots, real-time animation, input validation, boundary conditions, and regression testing.
+
+#### Projectile Motion Tests
+
+| Test | Initial Speed (m/s) | Angle (°) | Initial Height (m) | Query Time (s) | Flight Time (s) | Range (m) | Final Speed (m/s) | Result |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Standard projectile | 20 | 45 | 0 | 1 | 2.88 | 40.77 | 20.00 | Pass |
+| Elevated launch | 20 | 45 | 10 | 1 | 3.47 | 49.08 | 24.42 | Pass |
+| Horizontal launch | 20 | 0 | 10 | 1 | 1.43 | 28.56 | 24.42 | Pass |
+| Downward launch | 20 | -30 | 10 | 0.5 | 0.74 | 12.73 | 24.42 | Pass |
+| Vertical launch | 20 | 90 | 0 | 1 | 4.08 | 0.00 | 20.00 | Pass |
+| Free fall | 0 | 0 | 20 | 1 | 2.02 | 0.00 | 19.81 | Pass |
+| Zero-flight condition | 20 | 0 | 0 | 0 | 0.00 | 0.00 | 20.00 | Pass |
+
+The calculated results, static plots, and animation behavior were manually checked.
+
+Axis limit issues identified during vertical launch, free fall, and zero-flight testing were addressed by introducing alternative axis limits for zero horizontal range and zero maximum height.
+
+Zero-flight plots were improved by adding markers and explanatory messages.
+
+#### Input Validation Tests
+
+| Test | Input | Expected Behavior | Result |
+|---|---|---|---|
+| Negative initial speed | -20 m/s | Reject initial conditions | Pass |
+| Invalid launch angle | 100° | Reject initial conditions | Pass |
+| Negative initial height | -10 m | Reject initial conditions | Pass |
+| Non-numeric initial input | abc | Display an error and terminate | Pass |
+| Non-finite initial input | NaN | Reject initial conditions | Pass |
+| Time outside flight duration | 5 s | Display N/A and continue | Pass |
+| Non-numeric time input | abc | Display N/A and continue | Pass |
+
+#### Regression Tests
+
+| Test | Expected Behavior | Result |
+|---|---|---|
+| Standard projectile with valid query time | Correct calculations, plots, summary, and animation | Pass |
+| Standard projectile with out-of-range query time | Error message, N/A in summary, and continued simulation | Pass |
+
+#### Test Summary
+
+| Test Category | Passed | Total |
+|---|---:|---:|
+| Projectile motion tests | 7 | 7 |
+| Input validation tests | 7 | 7 |
+| Regression tests | 2 | 2 |
+| **Total** | **16** | **16** |
+
+All 16 planned test scenarios passed following the fixes introduced during development.
+
+Additional retests were performed after resolving the issues identified during testing.
+
+The final source code was subsequently reformatted to improve readability without changing its computational logic. The formatting-only revision was not separately executed.
+
+These manual tests do not guarantee correct behavior for every possible numerical input or execution environment. Animation timing accuracy across different systems has not been independently benchmarked.
+
 ## Limitations and Future Development
 
 ### Current Limitations
@@ -297,10 +415,15 @@ Fixed the trajectory plot for exactly +90° and −90° launches by setting the 
 - Launch angles are restricted to −90°–90°.
 - Initial speed and initial height cannot be negative.
 - The projectile always lands at ground level (y = 0).
-- The plots are static.
+- User inputs are entered through the terminal.
+- Static plots and animation are displayed in separate windows.
+- Animation playback smoothness may depend on system performance.
 - Extremely large numerical inputs may cause calculation errors.
 - When the projectile starts at ground level with a non-positive vertical velocity, the total flight time is zero, so only t = 0 is accepted.
 
 ### Planned Improvements
 
-- Animation of projectile motion.
+- Graphical user interface (GUI).
+- Interactive input controls.
+- Integration of calculations, plots, and animation into a unified graphical interface.
+- Improved visualization and user experience.
